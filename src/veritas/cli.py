@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import os
 import sys
 from pathlib import Path
 
@@ -221,8 +222,9 @@ def cmd_app(args: argparse.Namespace) -> int:
         cmd.append("--server.headless")
         cmd.append("true")
     print(f"Launching web app on http://localhost:{args.port} ...")
+    env = dict(os.environ, VERITAS_PORT=str(args.port))
     try:
-        return subprocess.call(cmd)
+        return subprocess.call(cmd, env=env)
     except FileNotFoundError:
         print("streamlit is not installed. Install with: pip install 'rag-veritas[app]'", file=sys.stderr)
         return 1

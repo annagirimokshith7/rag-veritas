@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import os
 import platform
+import subprocess
+import sys
 import time
 import urllib.request
 from importlib import metadata
@@ -104,25 +106,38 @@ def latest_release() -> str | None:
         return None
 
 
-@st.cache_data(ttl=3600, show_spinner=False)
-def published_benchmarks() -> dict:
-    """Fresh benchmark results committed to the repo by the Benchmark CI job."""
-    out = {}
-    for name in ("latest-halueval", "latest-ragtruth"):
-        url = f"https://raw.githubusercontent.com/{REPO}/main/docs/benchmarks/{name}.json"
-        try:
-            with urllib.request.urlopen(url, timeout=15) as r:
-                out[name] = json.load(r)
-        except Exception:
-            pass
-    return out
-
-
 def _pkg_version(name: str) -> str:
     try:
         return metadata.version(name)
     except metadata.PackageNotFoundError:
         return "MISSING"
+
+
+def _restart_app() -> None:
+    """Replace this process with a fresh Streamlit run so updated code loads.
+
+    The browser tab reconnects to the same port automatically, so the page
+    comes back on its own with the new version.
+    """
+    app_path = Path(__file__).resolve()
+    port = os.environ.get("VERITAS_PORT", "8501")
+    try:
+        os.execv(
+            sys.executable,
+            [
+                sys.executable,
+                "-m",
+                "streamlit",
+                "run",
+                str(app_path),
+                "--server.port",
+                port,
+                "--server.headless",
+                "true",
+            ],
+        )
+    except OSError:
+        st.rerun()
 
 
 def _history() -> list[dict]:
@@ -288,11 +303,12 @@ def render_settings_page() -> None:
     st.session_state.pending_config = new_config
 
     st.subheader("🔬 Verification model")
+    nli_default = ver.get("nli_model", NLI_CHOICES[0])
     nli_model = st.selectbox(
         "NLI verifier model",
         NLI_CHOICES,
-        index=NLI_CHOICES.index(ver.get("nli_model", NLI_CHOICES[0])) if ver.get("nli_model", NLI_CHOICES[0]) in NLI_CHOICES else 0,
-        help=NLI_HELP.get(nli_model, ""),
+        index=NLI_CHOICES.index(nli_default) if nli_default in NLI_CHOICES else 0,
+        help=NLI_HELP.get(nli_default, "runs locally on your CPU/GPU; no API key needed"),
     )
     st.session_state.pending_config["verifier"]["nli_model"] = nli_model
 
@@ -728,34 +744,32 @@ def render_dashboard_page() -> None:
             mime="text/csv",
         )
 
-    st.subheader("🏅 Published benchmark results (CI-verified)")
-    st.caption(
-        "Re-run automatically by the Benchmark workflow on every release; committed to "
-        f"`docs/benchmarks/` in the repo, so these numbers always come from a live run."
+    st.subheader("⬆️ Update")
+    installed = _version()
+    up_to_date = latest is not None and installed != "unknown" and installed in latest
+    if latest and not up_to_date:
+        st.warning(f"Installed v{installed} — latest is {latest}.", icon="⬆️")
+    elif latest:
+        st.success(f"You are on the latest release (v{installed}).", icon="✅")
+
+    update_clicked = st.button(
+        "⬆️ Update now (installs the newest release and reloads the app automatically)",
+        type="primary",
+        disabled=latest is None or up_to_date,
     )
-    bench = published_benchmarks()
-    if not bench:
-        st.info(
-            "No published results yet — they appear here automatically after the next "
-            "release triggers the Benchmark workflow (or run it manually: Actions → Benchmark → Run workflow)."
+    if update_clicked:
+        wheel_url = (
+            f"https://github.com/{REPO}/releases/download/{latest}/"
+            f"rag_veritas-{latest.lstrip('v')}-py3-none-any.whl"
         )
-    for name, data in bench.items():
-        pretty = "HaluEval (200 examples)" if "halueval" in name else "RAGTruth (100 examples)"
-        meta = data.get("_meta", {})
-        st.markdown(
-            f"**{pretty}** — v{meta.get('version', '?')}, generated {meta.get('generated_utc', '?')}"
-        )
-        rows = []
-        for section in ("veritas_answer_level", "baselines"):
-            block = data.get(section) or {}
-            if isinstance(block, dict):
-                for metric_name, metrics in block.items():
-                    if isinstance(metrics, dict):
-                        rows.append({"model/variant": metric_name, **{k: round(v, 4) for k, v in metrics.items() if isinstance(v, (int, float))}})
-        if rows:
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        with st.spinner("Downloading and installing the update..."):
+            code = subprocess.call([sys.executable, "-m", "pip", "install", "--upgrade", wheel_url])
+        if code == 0:
+            st.cache_resource.clear()
+            st.cache_data.clear()
+            _restart_app()
         else:
-            st.json(data)
+            st.error("Update failed — install manually with the pip command under Quick commands.")
 
     st.subheader("Quick commands")
     st.code(
@@ -765,9 +779,6 @@ def render_dashboard_page() -> None:
                 "rag-veritas.bat run-all --dataset halueval --limit 200",
                 "rag-veritas.bat eval --suite halueval",
                 "rag-veritas.bat ablation --dataset halueval --limit 100",
-                "",
-                "# zero-setup run with Docker:",
-                "docker run -p 8501:8501 ghcr.io/annagirimokshith7/rag-veritas:latest",
             ]
         ),
         language="bash",
