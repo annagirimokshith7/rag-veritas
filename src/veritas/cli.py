@@ -26,7 +26,8 @@ from .report import render_markdown_report
 DEFAULT_CONFIG = Path("configs/default.yaml")
 
 
-def _load_config(path: Path) -> dict:
+def _load_config(path: Path | str) -> dict:
+    path = Path(path)
     if path.exists():
         import yaml
 
@@ -71,7 +72,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
     config = _load_config(Path(args.config))
     gen = (config.get("generator") or {}).get("model_name", "meta-llama/Llama-3.2-3B-Instruct")
-    nli = (config.get("verifier") or {}).get("nli_model", "microsoft/deberta-v3-base-mnli")
+    nli = (config.get("verifier") or {}).get("nli_model", "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli")
     print("-" * 60)
     print(f"generator model : {gen}")
     print(f"verifier model  : {nli}")

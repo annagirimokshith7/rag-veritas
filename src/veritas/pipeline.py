@@ -30,7 +30,7 @@ class PipelineConfig:
     generator_model: str = "meta-llama/Llama-3.2-3B-Instruct"
     load_in_4bit: bool = True
     claim_strategy: str = "atomic"
-    nli_model: str = "microsoft/deberta-v3-base-mnli"
+    nli_model: str = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
     batch_size: int = 16
     support_threshold: float = 0.5
     refute_threshold: float = 0.5

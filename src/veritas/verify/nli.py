@@ -16,7 +16,7 @@ def _torch():
 
 
 class NLIVerifier:
-    def __init__(self, model_name: str = "microsoft/deberta-v3-base-mnli", batch_size: int = 16, device: str | None = None):
+    def __init__(self, model_name: str = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli", batch_size: int = 16, device: str | None = None):
         self.model_name = model_name
         self.batch_size = batch_size
         self._device = device
@@ -125,6 +125,6 @@ class NLIVerifier:
 def build_verifier(config: dict) -> NLIVerifier:
     config = config or {}
     return NLIVerifier(
-        model_name=config.get("nli_model", "microsoft/deberta-v3-base-mnli"),
+        model_name=config.get("nli_model", "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"),
         batch_size=int(config.get("batch_size", 16)),
     )

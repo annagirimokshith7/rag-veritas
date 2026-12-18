@@ -30,16 +30,24 @@ stated gap of that review — see `docs/REPORT.md` for the point-to-point mappin
 | Core pipeline (retriever → generator → claims → NLI → verdicts) | done | `src/veritas/pipeline.py` |
 | Data loaders (HaluEval, RAGTruth) | done | `src/veritas/data/` |
 | Downloaders | done | `src/veritas/data_download.py` |
-| NLI verifier (DeBERTa-MNLI) | done | `src/veritas/verify/nli.py` |
+| NLI verifier (DeBERTa-v3 MNLI/FEVER/ANLI) | done | `src/veritas/verify/nli.py` |
 | Claim decomposition (atomic/sentence) | done | `src/veritas/verify/claims.py` |
 | Metrics + baselines | done | `src/veritas/metrics/` |
 | Ablation study engine | done | `src/veritas/ablation.py` |
 | Installable CLI product (`veritas` command) | done | `src/veritas/cli.py` |
-| Streamlit web app | done | `src/veritas/app.py` (`veritas app`) |
+| Streamlit web app + Problem & Solution page | done | `src/veritas/app.py` (`veritas app`) |
 | Markdown report generator | done | `src/veritas/report.py` |
-| Tests (unit, no model downloads) | done, green | `tests/` |
+| Tests (14, no model downloads) | done, green | `tests/` |
 | CI (compile + pytest -v + doctor, py3.10/3.12) | done, green | `.github/workflows/ci.yml` |
 | Multi-agent coordination protocol | done | `AGENTS.md`, `agents/` |
+| **REAL benchmark results (CPU, HaluEval 400 ex.)** | **done** | `docs/RESULTS.md`, `configs/cpu-benchmark.yaml` |
+| **Real run bug fixes** (str config path, invalid HF id) | done | see `docs/RESULTS.md` §Bugs |
+| Showcase / viva package | done | `docs/SHOWCASE.md` |
+
+**Real measured headline (CPU, no GPU):** HaluEval 400 examples — accuracy
+**0.7425**, precision **0.7740**, recall **0.6850**, F1 **0.7268** with
+`MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`; verifier swap distilbert →
+DeBERTa moves F1 0.514 → 0.727 (dominant component, proven by ablation).
 
 ## How to run the product (real models, on a machine with a GPU)
 
@@ -69,12 +77,14 @@ GPU (RTX 4050/4060, 4–6 GB VRAM). Set `generator.enabled: true` in
 
 ## Next actions (priority order)
 
-1. **Run the product on a GPU machine** with `veritas run-all --dataset halueval --limit 200`
-   and record real numbers into the hypothesis table in `docs/REPORT.md` (H1–H3).
-2. **RAGTruth claim-level evaluation**: `veritas run-all --dataset ragtruth`
-   to exercise span-level metrics (`veritas_claim_level`).
-3. **Extend ablation axes** in `src/veritas/ablation.py` (e.g., NLI model swap).
-4. Optional: dense retriever comparisons (needs `pip install ".[dense]"`).
+1. **GPU runs (user's machine)**: enable `generator.enabled: true` and run
+   `veritas run-all --dataset ragtruth --limit 300` to add generation-on
+   numbers and claim-level span metrics (`veritas_claim_level`).
+2. Record GPU numbers into `docs/RESULTS.md` and `docs/REPORT.md` §5.
+3. Optional extensions: dense retriever ablation (`.[dense]`), LLM-assisted
+   claim decomposition, NLI model sweep as an ablation axis.
+4. Optional: commit chosen result JSONs under `docs/` if the evaluator needs
+   raw artifacts in-repo (results/ is gitignored by design).
 
 ## Protocol reminder
 

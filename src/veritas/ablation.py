@@ -31,6 +31,8 @@ def run_ablation_study(config_dict: dict, examples, axes: list[dict] | None) -> 
             {"claims.strategy": "sentence"},
             {"verifier.support_threshold": 0.4},
             {"verifier.support_threshold": 0.6},
+            {"verifier.answer_flag_threshold": 0.6},
+            {"verifier.answer_flag_threshold": 0.7},
         ]
         if generate:
             axes += [

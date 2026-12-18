@@ -1,6 +1,23 @@
 # RAG-Veritas
 
+![CI](https://github.com/annagirimokshith7/rag-veritas/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 **A modular, claim-level hallucination detection and verification framework for Retrieval-Augmented Generation (RAG) systems.**
+
+> **The problem it solves:** LLM answers sound fluent even when the evidence
+> does not support them. The main paper — C. Woesle et al., *"A Systematic
+> Literature Review of Hallucinations in Large Language Models,"* **IEEE
+> Access**, vol. 13, 2025 (IEEE Xplore doc. 11132297, open access) — states
+> that existing metrics *fail to detect hallucinated content* and calls for
+> modular verification frameworks. RAG-Veritas implements exactly that: every
+> claim in an answer is checked against the evidence and receives an auditable
+> verdict (✅ supported / ❓ unverifiable / ❌ refuted) with the evidence shown.
+>
+> **For evaluators:** see [`docs/SHOWCASE.md`](docs/SHOWCASE.md) (presentation
+> guide, demo script, viva Q&A), the **Problem & Solution** tab in the web app,
+> and [`docs/RESULTS.md`](docs/RESULTS.md) (real measured numbers).
 
 Main paper: C. Woesle et al., *"A Systematic Literature Review of Hallucinations in Large Language Models,"* **IEEE Access**, vol. 13, published 21 August 2025 (IEEE Xplore doc. 11132297, open access).
 
