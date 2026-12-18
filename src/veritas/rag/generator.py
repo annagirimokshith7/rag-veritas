@@ -67,7 +67,7 @@ class RAGGenerator:
 def build_generator(config: dict) -> RAGGenerator:
     config = config or {}
     return RAGGenerator(
-        model_name=config.get("model_name", "meta-llama/Llama-3.2-3B-Instruct"),
+        model_name=config.get("model_name", "Qwen/Qwen2.5-3B-Instruct"),
         load_in_4bit=bool(config.get("load_in_4bit", True)),
         max_new_tokens=int(config.get("max_new_tokens", 256)),
         temperature=float(config.get("temperature", 0.0)),
