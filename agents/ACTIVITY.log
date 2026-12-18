@@ -41,3 +41,4 @@
 [2026-12-18T11:00Z] [agent-9:website] NOTE  Pages deploy blocked: GitHub Pages not enabled on the repo (one-time owner setting: Settings -> Pages -> Source: GitHub Actions). Release v1.2.0 published automatically. Site will deploy on the next docs workflow run after enablement.
 [2026-12-18T11:10Z] [agent-10:installers] START install.bat (Windows) + install.sh (Linux/macOS): download latest release -> private venv -> install/update -> start web app
 [2026-12-18T10:10Z] [agent-10:installers] DONE scripts written; sh syntax checked; release.yml now attaches them as release assets (stable latest/download URLs for buttons); buttons added to README + docs; version 1.3.0
+[2026-12-18T11:20Z] [agent-10:installers] DONE PR #7 merged; release v1.3.0 published automatically with assets install.bat, install.sh, rag_veritas-1.3.0 wheel - download buttons now live
