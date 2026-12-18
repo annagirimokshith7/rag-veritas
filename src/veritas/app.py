@@ -6,9 +6,9 @@ from pathlib import Path
 
 import streamlit as st
 
-from .data.halueval import VeritasExample
-from .explain.render import highlight_answer
-from .pipeline import PipelineConfig, VeritasPipeline
+from veritas.data.halueval import VeritasExample
+from veritas.explain.render import highlight_answer
+from veritas.pipeline import PipelineConfig, VeritasPipeline
 
 DEFAULT_CONFIG = Path("configs/default.yaml")
 
