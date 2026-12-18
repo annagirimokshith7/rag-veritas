@@ -23,61 +23,72 @@ Given a question and evidence passages (with optional generation by a local LLM)
 | Benchmark vs fluency/overlap metrics (`scripts/run_benchmark.py`) | Finding: *"existing evaluation metrics often fail to detect hallucinated content"* |
 | Per-claim verdicts with evidence spans | Finding: black-box behavior / lack of interpretability in detection pipelines |
 
-## Quickstart
+## Quickstart (product install)
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+git clone https://github.com/annagirimokshith7/rag-veritas && cd rag-veritas
+pip install -e .                # add ".[dense]" for dense retrieval, ".[dev]" for tests
 
-# 1. Download a public benchmark (requires internet)
-python scripts/download_data.py --dataset halueval --out data/halueval.jsonl --limit 500
-
-# 2. Run the benchmark (verification on pre-generated answers, CPU or GPU)
-python scripts/run_benchmark.py --data data/halueval.jsonl --dataset halueval --limit 200
-
-# 3. Run the component-isolating ablation study
-python scripts/run_ablation.py --data data/halueval.jsonl --dataset halueval --limit 200
-
-# 4. Interactive demo (CLI)
-python scripts/demo_app.py --question "Who wrote Pride and Prejudice?" \
-    --evidence "Pride and Prejudice is an 1813 novel by Jane Austen."
-
-# 5. Web UI demo
-streamlit run scripts/demo_app.py -- --ui
+veritas doctor                  # environment check with visible output
+veritas run-all --dataset halueval --limit 200
 ```
 
-### Enabling generation (uses your GPU)
+**`veritas run-all` is the one-command product run**: it downloads the dataset,
+runs the benchmark and the component-isolating ablation study, and writes
+visible outputs to `results/`:
 
-Set in `configs/default.yaml`:
+| Output | Content |
+|---|---|
+| `results/benchmark.json` | raw metrics + config |
+| `results/benchmark.md` | metric tables (Veritas vs baselines) |
+| `results/ablation.json` | per-variant metrics, one axis changed at a time |
+| `results/report.md` | **the full human-readable report** with per-claim explainable sample reports |
 
-```yaml
-generator:
-  enabled: true
-  model_name: meta-llama/Llama-3.2-3B-Instruct   # or any HF model
-  load_in_4bit: true
+All commands:
+
+```bash
+veritas doctor                                            # environment check
+veritas download-data --dataset halueval --out data/halueval.jsonl --limit 500
+veritas benchmark --data data/halueval.jsonl --dataset halueval --limit 200
+veritas ablation   --data data/halueval.jsonl --dataset halueval --limit 200
+veritas demo --question "Who wrote Pride and Prejudice?" \
+             --evidence "Pride and Prejudice is an 1813 novel by Jane Austen."
+veritas app                                               # Streamlit web UI
 ```
 
-On an RTX 4050/4060 (4-6 GB VRAM) keep `load_in_4bit: true` and prefer 3B models.
+Hardware note: the 4-bit quantized 3B generator + DeBERTa verifier fit a laptop
+GPU (RTX 4050/4060, 4–6 GB VRAM). Enable generation with
+`generator.enabled: true` in `configs/default.yaml` (the web app enables it
+automatically). Verification-only benchmarking (pre-generated answers, e.g.
+HaluEval) runs fine on CPU.
 
 ## Project layout
 
 ```
 src/veritas/
+  cli.py       `veritas` command: doctor / download-data / benchmark /
+               ablation / demo / app / run-all
+  app.py       Streamlit web app (veritas app)
+  report.py    Markdown report generator
   data/        HaluEval + RAGTruth loaders -> VeritasExample
+  data_download.py  dataset fetchers
   rag/         retrievers (BM25/dense) + generator (HF, 4-bit)
   verify/      claim decomposition, NLI verifier, verdict scoring
   metrics/     baseline metrics + Veritas answer/claim-level metrics
   explain/     human-readable reports and inline highlighting
   pipeline.py  orchestration + ablation switches
-scripts/       download_data, run_benchmark, run_ablation, demo_app
-tests/         9 unit tests of the pure-Python core (no model downloads)
+  ablation.py  component-isolating ablation engine
+scripts/       deprecated thin wrappers around the veritas CLI
+tests/         14 unit tests of the pure-Python core (no model downloads)
 docs/          REPORT.md (academic write-up), REFERENCES.md
+AGENTS.md      multi-agent coordination protocol (read before contributing)
+HANDOFF.md     project state + one-line continuation for any AI
 ```
 
 ## Tests
 
 ```bash
-python -m pytest tests/ -q     # 9 passed
+python -m pytest tests/ -v     # 14 passed
 ```
 
 ## Datasets
