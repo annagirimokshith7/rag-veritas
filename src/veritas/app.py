@@ -18,7 +18,9 @@ from veritas.data.halueval import VeritasExample
 from veritas.explain.render import highlight_answer
 from veritas.pdf_report import render_pdf
 from veritas.pipeline import PipelineConfig, VeritasPipeline
+from veritas.explain.attribution import attribute
 from veritas.rag.knowledge_base import KnowledgeBase
+from veritas import store as audit_store
 
 DEFAULT_CONFIG = Path("configs/default.yaml")
 USER_CONFIG = Path.home() / ".rag-veritas" / "ui-config.yaml"
@@ -35,6 +37,7 @@ API_PRESETS = {
     "Mistral": ("https://api.mistral.ai/v1", "mistral-small-latest"),
     "Together": ("https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo"),
     "Ollama (local)": ("http://localhost:11434/v1", "qwen2.5:3b"),
+    "Kilo Code (free, no API key)": ("https://api.kilo.ai/api/gateway", "kilo-auto/free"),
     "Custom": ("", ""),
 }
 LOCAL_MODELS = [
@@ -48,7 +51,11 @@ NLI_CHOICES = [
     "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
     "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
     "microsoft/deberta-large-mnli",
+    "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7",
 ]
+NLI_HELP = {
+    "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7": "multilingual — use for non-English documents (100+ languages via XNLI)",
+}
 
 
 def default_settings() -> dict:
@@ -95,6 +102,20 @@ def latest_release() -> str | None:
             return json.load(r).get("tag_name")
     except Exception:
         return None
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def published_benchmarks() -> dict:
+    """Fresh benchmark results committed to the repo by the Benchmark CI job."""
+    out = {}
+    for name in ("latest-halueval", "latest-ragtruth"):
+        url = f"https://raw.githubusercontent.com/{REPO}/main/docs/benchmarks/{name}.json"
+        try:
+            with urllib.request.urlopen(url, timeout=15) as r:
+                out[name] = json.load(r)
+        except Exception:
+            pass
+    return out
 
 
 def _pkg_version(name: str) -> str:
@@ -271,6 +292,7 @@ def render_settings_page() -> None:
         "NLI verifier model",
         NLI_CHOICES,
         index=NLI_CHOICES.index(ver.get("nli_model", NLI_CHOICES[0])) if ver.get("nli_model", NLI_CHOICES[0]) in NLI_CHOICES else 0,
+        help=NLI_HELP.get(nli_model, ""),
     )
     st.session_state.pending_config["verifier"]["nli_model"] = nli_model
 
@@ -320,6 +342,7 @@ def _run_audit(question: str, answer: str, passages: list[str], uid: str) -> dic
         "unverifiable": sum(1 for v in report.claim_verdicts if v.verdict == "unverifiable"),
         "_report": report,
     }
+    entry["id"] = audit_store.save_report(report)
     _history().insert(0, entry)
     return entry
 
@@ -398,6 +421,16 @@ def _show_report(report) -> None:
         ),
         ("Result", [f"hallucination_score={report.hallucination_score:.4f}", f"flagged={report.flagged}"]),
     ]
+    kb = get_kb()
+    with st.expander("📎 Citation / attribution — exact evidence sentence per claim"):
+        for i, v in enumerate(report.claim_verdicts, 1):
+            if not v.best_evidence_text:
+                st.markdown(f"**[{i}]** no evidence passage for this claim")
+                continue
+            sentence, source = attribute(v.claim, v.best_evidence_text, kb)
+            shown = f" — 📄 `{source}`" if source else ""
+            st.markdown(f"**[{i}]** “{sentence}”{shown}")
+
     pdf_bytes = render_pdf("RAG-Veritas Audit Report", sections)
     st.download_button(
         "⬇️ Download report (PDF)",
@@ -413,10 +446,10 @@ def _history_csv(entries: list[dict]) -> bytes:
 
 
 def render_history() -> None:
-    entries = _history()
+    entries = _history() or audit_store.list_audits()
     if not entries:
         return
-    st.subheader("🕘 Audit history (this session)")
+    st.subheader("🕘 Audit history (persisted — survives restarts)")
     st.dataframe(
         [{k: v for k, v in e.items() if not k.startswith("_")} for e in entries],
         hide_index=True,
@@ -426,29 +459,43 @@ def render_history() -> None:
     c1.download_button("⬇️ Export history (CSV)", data=_history_csv(entries), file_name="veritas-history.csv", mime="text/csv")
     if c2.button("🗑️ Clear history"):
         st.session_state.history = []
+        audit_store.clear()
         st.rerun()
     with st.expander("Download a full PDF report of a past audit"):
-        labels = [f"{e['time']} — {e['question'][:60]} (score {e['score']})" for e in entries]
+        labels = [f"#{e.get('id', '?')} {e['time']} — {e['question'][:60]} (score {e['score']})" for e in entries if "_report" not in e or True]
         pick = st.selectbox("Audit", labels, index=0)
-        report = entries[labels.index(pick)]["_report"]
+        chosen = entries[labels.index(pick)]
+        if "_report" in chosen:
+            claims = [
+                f"[{i}] {v.verdict} (support={v.support:.2f}, refute={v.refute:.2f}): {v.claim}"
+                for i, v in enumerate(chosen["_report"].claim_verdicts, 1)
+            ]
+            question, answer, score, flagged, uid = (
+                chosen["_report"].question,
+                chosen["_report"].answer,
+                chosen["_report"].hallucination_score,
+                chosen["_report"].flagged,
+                chosen["_report"].uid,
+            )
+        else:
+            rows = audit_store.get_report_claims(int(chosen["id"]))
+            claims = [
+                f"[{r['idx']}] {r['verdict']} (support={r['support']:.2f}, refute={r['refute']:.2f}): {r['claim']}"
+                for r in rows
+            ]
+            question, answer, score, flagged, uid = chosen["question"], "", chosen["score"], chosen["flagged"], chosen["id"]
         st.download_button(
             "⬇️ Download this audit (PDF)",
             data=render_pdf(
                 "RAG-Veritas Audit Report",
                 [
-                    ("Question", [report.question]),
-                    ("Answer", [report.answer or "(generated)"]),
-                    (
-                        "Per-claim verdicts",
-                        [
-                            f"[{i}] {v.verdict} (support={v.support:.2f}, refute={v.refute:.2f}): {v.claim}"
-                            for i, v in enumerate(report.claim_verdicts, 1)
-                        ],
-                    ),
-                    ("Result", [f"hallucination_score={report.hallucination_score:.4f}", f"flagged={report.flagged}"]),
+                    ("Question", [question]),
+                    ("Answer", [answer or "(generated)"]),
+                    ("Per-claim verdicts", claims),
+                    ("Result", [f"hallucination_score={score:.4f}", f"flagged={flagged}"]),
                 ],
             ),
-            file_name=f"veritas-audit-{report.uid}.pdf",
+            file_name=f"veritas-audit-{uid}.pdf",
             mime="application/pdf",
         )
 
@@ -681,6 +728,35 @@ def render_dashboard_page() -> None:
             mime="text/csv",
         )
 
+    st.subheader("🏅 Published benchmark results (CI-verified)")
+    st.caption(
+        "Re-run automatically by the Benchmark workflow on every release; committed to "
+        f"`docs/benchmarks/` in the repo, so these numbers always come from a live run."
+    )
+    bench = published_benchmarks()
+    if not bench:
+        st.info(
+            "No published results yet — they appear here automatically after the next "
+            "release triggers the Benchmark workflow (or run it manually: Actions → Benchmark → Run workflow)."
+        )
+    for name, data in bench.items():
+        pretty = "HaluEval (200 examples)" if "halueval" in name else "RAGTruth (100 examples)"
+        meta = data.get("_meta", {})
+        st.markdown(
+            f"**{pretty}** — v{meta.get('version', '?')}, generated {meta.get('generated_utc', '?')}"
+        )
+        rows = []
+        for section in ("veritas_answer_level", "baselines"):
+            block = data.get(section) or {}
+            if isinstance(block, dict):
+                for metric_name, metrics in block.items():
+                    if isinstance(metrics, dict):
+                        rows.append({"model/variant": metric_name, **{k: round(v, 4) for k, v in metrics.items() if isinstance(v, (int, float))}})
+        if rows:
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        else:
+            st.json(data)
+
     st.subheader("Quick commands")
     st.code(
         "\n".join(
@@ -689,6 +765,9 @@ def render_dashboard_page() -> None:
                 "rag-veritas.bat run-all --dataset halueval --limit 200",
                 "rag-veritas.bat eval --suite halueval",
                 "rag-veritas.bat ablation --dataset halueval --limit 100",
+                "",
+                "# zero-setup run with Docker:",
+                "docker run -p 8501:8501 ghcr.io/annagirimokshith7/rag-veritas:latest",
             ]
         ),
         language="bash",

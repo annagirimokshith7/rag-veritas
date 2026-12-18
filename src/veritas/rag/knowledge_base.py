@@ -44,6 +44,14 @@ class KnowledgeBase:
             text = path.read_text(encoding="utf-8", errors="ignore")
         return self.add_text(text, source=path.name)
 
+    def retrieve_with_sources(self, query: str, top_k: int = 5) -> list[tuple[str, str]]:
+        """Return (passage, source_document) pairs for the top_k chunks."""
+        if not self.chunks:
+            return []
+        passages = self.retrieve(query, top_k)
+        lookup = dict(zip(self.chunks, self.sources))
+        return [(p, lookup.get(p, "unknown")) for p in passages]
+
     def retrieve(self, query: str, top_k: int = 5) -> list[str]:
         if not self.chunks:
             return []
