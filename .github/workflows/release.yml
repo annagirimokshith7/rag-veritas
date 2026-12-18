@@ -1,0 +1,86 @@
+name: Release
+
+# On every update merged to `main`: run the full test suite; if (and only if)
+# all tests pass, publish a new version to the GitHub Releases tab with a
+# built wheel attached. Can also be triggered manually via workflow_dispatch.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: tests (release gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pytest pyyaml
+
+      - name: Install package (no heavy deps)
+        run: pip install --no-deps -e .
+
+      - name: Byte-compile all sources
+        run: python -m compileall -q src scripts tests
+
+      - name: Run unit tests (verbose output)
+        run: python -m pytest tests/ -v
+
+      - name: CLI smoke test
+        run: |
+          python -m veritas --help
+          python -m veritas doctor --config configs/default.yaml
+
+  release:
+    name: publish release
+    needs: test
+    # Skip pure bookkeeping commits (activity-log chores) - still fully
+    # automatic for every feature/fix merge.
+    if: ${{ needs.test.result == 'success' && !contains(github.event.head_commit.message, 'chore:') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel
+
+      - name: Publish GitHub Release with wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BASE=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          TAG="v${BASE}"
+          if git ls-remote --tags origin "refs/tags/${TAG}" | grep -q .; then
+            TAG="v${BASE}-build.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "Releasing ${TAG}"
+          gh release create "${TAG}" dist/*.whl \
+            --generate-notes \
+            --title "RAG-Veritas ${TAG}"
+
+      - name: Upload wheel as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rag-veritas-wheel
+          path: dist/*.whl
