@@ -11,7 +11,7 @@ generator:
   temperature: 0.0
 verifier:
   nli_model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
-  batch_size: 16
+  batch_size: 32
   support_threshold: 0.5
   refute_threshold: 0.5
   answer_flag_threshold: 0.5
