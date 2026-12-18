@@ -12,3 +12,17 @@
 [2026-12-18T08:20Z] [agent-6:tests-ci] DONE 14/14 tests pass locally; compileall clean; README updated to product usage
 [2026-12-18T08:30Z] [agent-7:delivery] START branch vibe/product-cli-c5c1fd, PR #2, CI watch
 [2026-12-18T08:30Z] [agent-7:delivery] DONE CI green (py3.10, py3.12); PR #2 merged to main (merge commit 34105b0)
+[2026-12-18T08:40Z] [agent-A:compute] START background pip install (cpu torch, transformers, datasets) + model/dataset download plan
+[2026-12-18T08:40Z] [agent-B:webapp] START Problem & Solution tab in src/veritas/app.py
+[2026-12-18T08:40Z] [agent-B:webapp] DONE two-tab layout: Audit + Problem & Solution page for evaluators
+[2026-12-18T08:40Z] [agent-C:showcase] START docs/SHOWCASE.md (pitch, architecture, demo script, viva Q&A, deck outline)
+[2026-12-18T08:40Z] [agent-C:showcase] DONE SHOWCASE.md written
+[2026-12-18T08:50Z] [agent-A:compute] DONE pip installs (torch 2.16.0+cpu, transformers 5.27.1, datasets 5.2.0)
+[2026-12-18T08:50Z] [agent-A:compute] START real benchmark: configs/cpu-benchmark.yaml (distilbert-MNLI), HaluEval 200 pairs, via veritas CLI
+[2026-12-18T09:00Z] [agent-A:compute] DONE real HaluEval download (200 rows -> 400 examples) via veritas CLI
+[2026-12-18T09:00Z] [agent-A:compute] FAIL  benchmark run 1: _load_config(str) crash -> fixed (root-cause: type bug), reverted: no (fix applied)
+[2026-12-18T09:00Z] [agent-A:compute] FAIL  benchmark run 2: microsoft/deberta-v3-base-mnli is not a valid HF id -> fixed everywhere (MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli), reverted: no (fix applied)
+[2026-12-18T09:00Z] [agent-A:compute] DONE REAL benchmark: accuracy 0.7425, precision 0.774, recall 0.685, F1 0.7268 (400 HaluEval examples, CPU)
+[2026-12-18T09:00Z] [agent-A:compute] DONE real ablation (DeBERTa): thresholds robust 0.727-0.734; flag_threshold 0.5 optimal; verifier model dominant (0.514->0.727)
+[2026-12-18T09:00Z] [agent-D:polish] START docs/RESULTS.md, REPORT.md hypothesis results, HANDOFF.md state, README badges
+[2026-12-18T09:00Z] [agent-D:polish] DONE all docs updated with real numbers; RESULTS.md written

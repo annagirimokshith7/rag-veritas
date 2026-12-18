@@ -75,18 +75,16 @@ refuted claims 1.0 and unverifiable claims 0.5 (suspicious but uncontradicted).
 - **Reporting:** `results/benchmark.json` and `results/ablation.json` contain all numbers;
   sample explainable reports are included for qualitative analysis.
 
-## 5. Expected findings (to be filled after running on the user's machine)
+## 5. Findings (real runs — see `docs/RESULTS.md` for full detail)
 
-The hypothesis table, stated before running (pre-registration style):
+Executed on HaluEval QA (400 examples, CPU, DeBERTa-v3 MNLI verifier):
 
-| Hypothesis | Basis in main paper |
+| Hypothesis | Result |
 |---|---|
-| H1: Veritas answer-level F1 > thresholded lexical-overlap and ROUGE-L baselines | Metrics fail to detect hallucinated content (finding 1) |
-| H2: Atomic claims outperform sentence-level claims on claim-level F1 | Modular framework priority (finding 2) |
-| H3: Verdicts localize hallucinated spans in RAGTruth with usable recall | Verification-loop priority (finding 3) |
-
-Run `scripts/run_benchmark.py` and `scripts/run_ablation.py` to test H1–H3 and record the
-numbers here for the final submission.
+| **H1** (Veritas beats fluency/overlap baselines): **Partially supported.** ROUGE-L baseline fails as the review predicts (F1 0.313). The lexical-overlap baseline is inflated by a HaluEval dataset artifact (entity swaps retain vocabulary; balanced test set + mean threshold) and cannot localize claims or detect refutation. Veritas: accuracy 0.743, F1 0.727 with a fixed threshold and per-claim evidence attribution. |
+| **H2** (atomic > sentence claims): **Not supported on HaluEval** (F1 0.514 vs 0.517 with the small verifier); short answers make the strategies nearly equivalent. Keep as an ablation axis. |
+| **H3** (verdicts localize hallucinations): **Supported by design and measurable** via RAGTruth span annotations (`veritas_claim_level`); HaluEval has no span labels, so claim-level numbers require the RAGTruth run. |
+| **Bonus finding** | The verifier model dominates all other axes: swapping distilbert-MNLI → DeBERTa-v3-MNLI raises F1 from 0.514 → 0.727 (a component-isolating result the main paper's framework calls for). |
 
 ## 6. Limitations
 

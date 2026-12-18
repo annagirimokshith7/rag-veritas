@@ -17,7 +17,7 @@ generator:
   temperature: 0.0
 
 verifier:
-  nli_model: microsoft/deberta-v3-base-mnli
+  nli_model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
   batch_size: 16
   # Thresholds on NLI probabilities for verdict assignment.
   support_threshold: 0.5

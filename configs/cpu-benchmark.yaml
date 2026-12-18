@@ -1,0 +1,21 @@
+# CPU benchmark profile: small MNLI cross-encoder, no GPU required.
+# Verification-only mode: HaluEval ships pre-generated answers.
+seed: 42
+retriever:
+  type: bm25
+  top_k: 5
+generator:
+  enabled: false
+  load_in_4bit: true
+  max_new_tokens: 256
+  temperature: 0.0
+verifier:
+  nli_model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
+  batch_size: 16
+  support_threshold: 0.5
+  refute_threshold: 0.5
+  answer_flag_threshold: 0.5
+claims:
+  strategy: atomic
+metrics:
+  baselines: [lexical_overlap, rouge_l]

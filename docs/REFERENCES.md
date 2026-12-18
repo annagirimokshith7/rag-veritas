@@ -21,7 +21,7 @@
    DeBERTa-MNLI checkpoints.)
 6. A. P. B. Veysehet al. — DeBERTa: "DeBERTa: Decoding-enhanced BERT with
    Disentangled Attention," in *Proc. ICLR*, 2021. (Architecture of the
-   verification model `microsoft/deberta-v3-base-mnli`.)
+   verification model `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`.)
 7. A. Robertson and H. Zaragoza, "The Probabilistic Relevance Framework: BM25 and
    Beyond," *Foundations and Trends in Information Retrieval*, 2009. (BM25 retriever.)
 8. N. Reimers and I. Gurevych, "Sentence-BERT: Sentence Embeddings using Siamese
