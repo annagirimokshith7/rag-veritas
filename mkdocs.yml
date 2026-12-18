@@ -1,0 +1,43 @@
+site_name: RAG-Veritas
+site_description: Claim-level hallucination detection and verification for RAG systems
+repo_url: https://github.com/annagirimokshith7/rag-veritas
+repo_name: annagirimokshith7/rag-veritas
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: indigo
+  icon:
+    logo: material/shield-search
+
+nav:
+  - Home: index.md
+  - Guide:
+      - Installation: guide/installation.md
+      - Run the product: guide/usage.md
+      - How to showcase it: SHOWCASE.md
+  - Evidence:
+      - Results: RESULTS.md
+      - Academic report: REPORT.md
+      - References: REFERENCES.md
+  - Project:
+      - Agent protocol: project/AGENTS.md
+      - Handoff: project/HANDOFF.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight
+  - pymdownx.tabbed
+  - tables
+  - toc:
+      permalink: true

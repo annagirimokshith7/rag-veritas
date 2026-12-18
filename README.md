@@ -41,6 +41,8 @@ Given a question and evidence passages (with optional generation by a local LLM)
 | Benchmark vs fluency/overlap metrics (`scripts/run_benchmark.py`) | Finding: *"existing evaluation metrics often fail to detect hallucinated content"* |
 | Per-claim verdicts with evidence spans | Finding: black-box behavior / lack of interpretability in detection pipelines |
 
+> 🌐 **Guide website:** the full installation & usage guide, results, and showcase are published as a website in the repository Pages (see `.github/workflows/docs.yml` — enable under *Settings → Pages → Source: GitHub Actions*).
+
 ## Quickstart (product install)
 
 ```bash
