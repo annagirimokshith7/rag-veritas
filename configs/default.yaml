@@ -1,0 +1,33 @@
+# RAG-Veritas default configuration.
+# Every knob here corresponds to a component isolated in the ablation study
+# (main-paper priority: "build modular, cross-domain evaluation frameworks that
+# isolate the contribution of individual mitigation components").
+
+seed: 42
+
+retriever:
+  type: bm25            # bm25 | dense
+  dense_model: sentence-transformers/all-MiniLM-L6-v2
+  top_k: 5
+
+generator:
+  model_name: meta-llama/Llama-3.2-3B-Instruct
+  load_in_4bit: true
+  max_new_tokens: 256
+  temperature: 0.0
+
+verifier:
+  nli_model: microsoft/deberta-v3-base-mnli
+  batch_size: 16
+  # Thresholds on NLI probabilities for verdict assignment.
+  support_threshold: 0.5
+  refute_threshold: 0.5
+  # Hallucination score = 1 - max(support_prob, refute_prob_weighted_support)
+  answer_flag_threshold: 0.5
+
+claims:
+  # atomic | sentence : claim decomposition strategy (ablation axis)
+  strategy: atomic
+
+metrics:
+  baselines: [rouge_l, bertscore_disabled, lexical_overlap]
