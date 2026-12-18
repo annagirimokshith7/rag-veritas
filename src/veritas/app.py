@@ -234,10 +234,31 @@ def render_settings_page() -> None:
     )
     backend = BACKENDS[backend_label]
     if backend == "openai":
-        provider = st.selectbox("Provider preset", list(API_PRESETS), index=0)
+        saved_base = gen.get("api_base") or ""
+        saved_model = gen.get("model_name") or ""
+        provider_default = 0
+        for i, (_name, (base, _model)) in enumerate(API_PRESETS.items()):
+            if base and saved_base.rstrip("/") == base.rstrip("/"):
+                provider_default = i
+                break
+        provider = st.selectbox(
+            "Provider preset",
+            list(API_PRESETS),
+            index=provider_default,
+            key="provider_preset",
+            help="Picking a preset fills the base URL and model name; you can still edit both.",
+        )
         default_base, default_model = API_PRESETS[provider]
-        api_base = st.text_input("API base URL", value=gen.get("api_base") or default_base)
-        api_model = st.text_input("Model name", value=gen.get("model_name") if gen.get("model_name") not in (None, "") and provider == "Custom" else default_model)
+        if "cfg_api_base" not in st.session_state:
+            st.session_state.cfg_api_base = saved_base or default_base
+        if "cfg_api_model" not in st.session_state:
+            st.session_state.cfg_api_model = saved_model or default_model
+        if st.session_state.get("last_provider") != provider:
+            st.session_state.cfg_api_base = default_base
+            st.session_state.cfg_api_model = default_model
+            st.session_state.last_provider = provider
+        api_base = st.text_input("API base URL", key="cfg_api_base")
+        api_model = st.text_input("Model name", key="cfg_api_model")
         api_key = st.text_input(
             "API key",
             value=st.session_state.get("api_key", ""),
