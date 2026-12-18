@@ -95,3 +95,19 @@
 - Dashboard: ablation view (one-axis variants on current inputs, bar chart,
   CSV export), update check, environment incl. GPU.
 - Streamlit boot smoke-tested (HTTP 200, clean log). Version 1.6.0.
+
+## 2026-02-19 — agent: product-v3-features
+- CI Benchmark workflow (.github/workflows/benchmark.yml): on every release,
+  runs HaluEval (200) + RAGTruth (100) with CPU torch and commits stamped
+  results to docs/benchmarks/; Dashboard fetches and renders them live.
+- Persistent audit history: veritas/store.py (SQLite at
+  ~/.rag-veritas/history.db), history now survives app restarts.
+- Citation/attribution view: veritas/explain/attribution.py finds the exact
+  evidence sentence per claim and its source document (KB-aware).
+- Multi-language NLI: added mDeBERTa-v3 XNLI multilingual verifier choice.
+- Docker: Dockerfile + docker.yml workflow building/pushing
+  ghcr.io/annagirimokshith7/rag-veritas (latest + semver) on releases.
+- Kilo Code keyless preset added to the openai backend; Authorization header
+  now omitted when no API key is set.
+- 17 tests pass (3 new for store/attribution), streamlit boots clean.
+  Version 1.7.0.
