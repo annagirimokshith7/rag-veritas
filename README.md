@@ -1,6 +1,7 @@
 # RAG-Veritas
 
 ![CI](https://github.com/annagirimokshith7/rag-veritas/actions/workflows/ci.yml/badge.svg)
+![Release](https://github.com/annagirimokshith7/rag-veritas/actions/workflows/release.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 

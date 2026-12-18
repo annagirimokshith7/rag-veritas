@@ -33,3 +33,5 @@
 [2026-12-18T10:10Z] [agent-A:compute] DONE RAGTruth real run (300 rows, 136 annotated spans): claim-level recall 0.610 (83/136 localized); answer-level fails on long summaries (F1 0.140) - empirically proves the claim-level design
 [2026-12-18T10:10Z] [agent-D:polish] DONE RESULTS.md RAGTruth section with root-cause analysis (512-token truncation, unverifiable-claim inflation)
 [2026-12-18T10:25Z] [agent-7:delivery] DONE PR #4 CI green; merged to main. RAGTruth benchmark complete; all real-run fixes shipped.
+[2026-12-18T10:35Z] [agent-8:release] START .github/workflows/release.yml (auto-release: test gate -> wheel build -> GitHub Release) + version bump 1.1.0
+[2026-12-18T10:35Z] [agent-8:release] DONE release workflow written; README release badge added
