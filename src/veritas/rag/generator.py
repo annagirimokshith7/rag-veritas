@@ -115,8 +115,21 @@ class RAGGenerator:
             headers=headers,
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=180) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        try:
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:300]
+            raise RuntimeError(
+                f"The generation API at {base} rejected the request (HTTP {e.code}). "
+                f"Check the model name, API key, and base URL. Server said: {detail}"
+            ) from e
+        except urllib.error.URLError as e:
+            raise RuntimeError(
+                f"Could not reach the generation API at {base} ({e.reason}). "
+                "Check the API base URL in Settings and your internet connection, "
+                "or switch the generation backend to 'local' in Settings."
+            ) from e
         return (data["choices"][0]["message"]["content"] or "").strip()
 
     def answer(self, question: str, passages: list[str]) -> str:

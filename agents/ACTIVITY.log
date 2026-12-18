@@ -122,3 +122,12 @@
   process (os.execv) on the same port so the browser reconnects by itself;
   cli passes VERITAS_PORT to the app process for the relaunch.
 - Version 1.7.1.
+
+## 2026-02-19 — agent: settings-merge-and-api-network-fix
+- Fixed TypeError in default_settings: saved top-level scalars (e.g. seed: 42)
+  were merged as sections; now only dict values merge into sections, scalars
+  are assigned directly. Reproduced and verified fixed.
+- API generator failures now raise a readable RuntimeError (bad base URL /
+  DNS failure / HTTP error with server detail) instead of a raw URLError, and
+  the Audit tab shows a friendly st.error instead of crashing the app.
+- Version 1.7.2.
