@@ -51,3 +51,11 @@
 - Docs updated: docs/guide/usage.md troubleshooting rows and
   docs/guide/installation.md section 6.
 - pyproject version bumped to 1.4.0 for the auto-release workflow.
+
+## 2026-02-19 — agent: installer-wheel-filename-fix
+- install.bat downloaded the wheel as rag_veritas-latest.whl, which pip
+  rejects ("Invalid wheel filename"). It now keeps the release asset's own
+  name (Split-Path -Leaf of the download URL).
+- Launcher shim rag-veritas.bat now falls back to `python -m veritas` when
+  veritas.exe is missing; doctor and app startup likewise.
+- Version bumped to 1.4.1.
