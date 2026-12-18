@@ -33,7 +33,11 @@ if "%WHEEL_URL%"=="" (
   exit /b 1
 )
 
-set "WHEEL=%APPDIR%\rag_veritas-latest.whl"
+rem pip requires a valid wheel filename (name-version-tags.whl),
+rem so keep the release asset's own name instead of a fixed alias.
+for /f "usebackq delims=" %%i in (`powershell -NoProfile -Command "Split-Path -Leaf '%WHEEL_URL%'"`) do set "WHEEL_NAME=%%i"
+if "%WHEEL_NAME%"=="" set "WHEEL_NAME=rag_veritas-latest.whl"
+set "WHEEL=%APPDIR%\%WHEEL_NAME%"
 echo ==^> Downloading %WHEEL_URL%
 powershell -NoProfile -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri '%WHEEL_URL%' -OutFile '%WHEEL%'"
 
@@ -47,11 +51,19 @@ echo ==^> Installing / updating RAG-Veritas (dependencies download on first run)
 "%APPDIR%\.venv\Scripts\python.exe" -m pip install --upgrade "%WHEEL%"
 
 echo ==^> Environment check
-"%APPDIR%\.venv\Scripts\veritas.exe" doctor
+if exist "%APPDIR%\.venv\Scripts\veritas.exe" (
+  "%APPDIR%\.venv\Scripts\veritas.exe" doctor
+) else (
+  "%APPDIR%\.venv\Scripts\python.exe" -m veritas doctor
+)
 
 rem Create a simple launcher so `rag-veritas` works from any terminal.
 > "%APPDIR%\rag-veritas.bat" (
   echo @echo off
+  echo if exist "%%~dp0.venv\Scripts\veritas.exe" goto exe
+  echo "%%~dp0.venv\Scripts\python.exe" -m veritas %%*
+  echo goto :eof
+  echo :exe
   echo "%%~dp0.venv\Scripts\veritas.exe" %%*
 )
 
@@ -69,4 +81,8 @@ echo    & "%APPDIR%\.venv\Scripts\Activate.ps1"   then run:  veritas app
 echo =====================================================================
 echo.
 echo ==^> Starting the web app on http://localhost:8501 (close this window to stop)
-"%APPDIR%\.venv\Scripts\veritas.exe" app
+if exist "%APPDIR%\.venv\Scripts\veritas.exe" (
+  "%APPDIR%\.venv\Scripts\veritas.exe" app
+) else (
+  "%APPDIR%\.venv\Scripts\python.exe" -m veritas app
+)
