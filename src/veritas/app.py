@@ -67,7 +67,10 @@ def default_settings() -> dict:
     if USER_CONFIG.exists():
         saved = yaml.safe_load(USER_CONFIG.read_text(encoding="utf-8")) or {}
         for section, values in saved.items():
-            base.setdefault(section, {}).update(values or {})
+            if isinstance(values, dict):
+                base.setdefault(section, {}).update(values)
+            else:
+                base[section] = values
     base["generator"] = {"enabled": True, **(base.get("generator") or {})}
     return base
 
@@ -400,7 +403,14 @@ def render_audit_page() -> None:
             st.error("No evidence passages available.")
         else:
             with st.spinner("Retrieving, generating, and verifying claims..."):
-                entry = _run_audit(question, custom_answer.strip(), passages, uid="ui")
+                try:
+                    entry = _run_audit(question, custom_answer.strip(), passages, uid="ui")
+                except Exception as e:
+                    st.error(
+                        f"Audit failed: {e}\n\nCheck Settings (model, API base URL/key) or your "
+                        "internet connection, then try again."
+                    )
+                    st.stop()
                 st.session_state.last_question = question
             _show_report(entry["_report"])
 
