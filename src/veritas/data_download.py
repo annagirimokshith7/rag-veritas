@@ -27,34 +27,39 @@ def download_halueval(out_path: Path, limit: int | None = None) -> None:
 
 
 def download_ragtruth(out_path: Path, limit: int | None = None) -> None:
+    """Normalize the wandb/RAGTruth-processed schema to Veritas JSONL.
+
+    Real schema (verified against the Hub): id, query, context, output,
+    hallucination_labels (JSON string of spans with start/end/label_type).
+    Span types 'Evident Conflict' and 'Baseless Info' are both hallucinations.
+    """
     from datasets import load_dataset
 
     ds = load_dataset("wandb/RAGTruth-processed", split="train")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     written = 0
     with out_path.open("w", encoding="utf-8") as fh:
-        for i, row in enumerate(ds):
+        for row in ds:
             if limit and written >= limit:
                 break
-            response = row.get("response") or row.get("answer") or ""
+            response = (row.get("output") or "").strip()
             if not response:
                 continue
-            passages = row.get("passages", row.get("context", ""))
-            if not isinstance(passages, list):
-                passages = [passages] if passages else []
-            spans = [
-                {
-                    "start": span.get("start", 0),
-                    "end": span.get("end", 0),
-                    "label": span.get("label", "hallucination"),
-                }
-                for span in (row.get("spans") or [])
-            ]
+            context = (row.get("context") or "").strip()
+            try:
+                raw_spans = json.loads(row.get("hallucination_labels") or "[]")
+            except (json.JSONDecodeError, TypeError):
+                raw_spans = []
+            spans = []
+            for span in raw_spans:
+                start, end = int(span.get("start", 0)), int(span.get("end", 0))
+                if end > start and span.get("label_type"):
+                    spans.append({"start": start, "end": end, "label": "hallucination"})
             fh.write(json.dumps({
-                "uid": f"ragtruth-{i}",
-                "question": row.get("query", row.get("question", "")),
+                "uid": f"ragtruth-{row.get('id', written)}",
+                "question": row.get("query", ""),
                 "response": response,
-                "passages": passages,
+                "passages": [context] if context else [],
                 "spans": spans,
             }) + "\n")
             written += 1

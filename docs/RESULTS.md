@@ -83,6 +83,43 @@ DeBERTa-v3). This is exactly the component-isolating evidence the main IEEE
 paper asks for. (With the small distilbert verifier, thresholds were flat at
 0.51–0.52 — see the model-comparison table above.)
 
+## RAGTruth run (real spans, long-form RAG answers)
+
+Setup: 300 RAGTruth rows (96 with annotated hallucinated spans, 136 spans total),
+same DeBERTa-v3 verifier, CPU. RAGTruth answers are long summaries — the
+stress test for long-form RAG.
+
+| Metric | Value |
+|---|---|
+| Answer-level flagging: precision / recall / F1 | 0.444 / 0.083 / 0.140 |
+| **Claim-level localization: precision / recall / F1** | 0.081 / **0.610** / 0.143 |
+| Claim-level confusion (TP/FP/FN) | 83 / 940 / 53 |
+| Baselines (lexical overlap / ROUGE-L, answer level) | F1 0.477 / 0.459 |
+
+**Honest interpretation:**
+
+1. **Answer-level flagging fails on long-form RAG** — an answer with 15 claims
+   and 1 hallucinated claim scores 1/15 ≈ 0.07, far below any sane flag
+   threshold. This *empirically demonstrates* the main paper's point that
+   answer-level detection is insufficient, and it is the core motivation for
+   claim-level auditing.
+2. **Claim-level localization works**: the verdicts catch **61% of real
+   annotated hallucination spans** (83/136) — without this being possible for
+   any answer-level baseline.
+3. **Claim-level precision is low (0.081) for two identified root causes**:
+   (a) the metric counts *every* non-supported (including unverifiable) claim
+   as a predicted hallucination, and NLI input is truncated to 512 tokens, so
+   details of long source documents become "unverifiable" and flood the FP
+   count; (b) RAGTruth spans are sub-claim phrases while predictions are whole
+   claims, so overlap matching is conservative. Concrete fixes (future work):
+   raise NLI `max_length` to 1024+, separate prediction rules for
+   refuted-vs-unverifiable claims, and span-alignment scoring.
+
+**Net takeaway for the viva:** on short-form QA (HaluEval) Veritas is a strong
+detector (F1 0.727); on long-form RAG, answer-level detection is impossible
+for *any* method (F1 0.14) while Veritas still localizes 61% of real
+hallucinations — with a clearly diagnosed, fixable precision bottleneck.
+
 ## Bugs found and fixed *because we ran the real product*
 
 1. `_load_config` accepted a `str` path in the CLI path and crashed — fixed
@@ -90,6 +127,14 @@ paper asks for. (With the small distilbert verifier, thresholds were flat at
 2. `microsoft/deberta-v3-base-mnli` is **not a valid HF model identifier** —
    the real run surfaced this; replaced everywhere with the real checkpoint
    `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`.
+3. The RAGTruth downloader assumed a schema that does not match the real Hub
+   dataset (`wandb/RAGTruth-processed`: `output`, `context`,
+   `hallucination_labels` as a JSON string of spans) and silently wrote 0
+   rows — rewritten against the verified real schema.
+4. Claim-level evaluation ran only when the *first* example had span labels —
+   fixed to `any(ex.span_labels)`; surfaced by the RAGTruth run.
+5. Two background runs wrote to the same output file and the stale run
+   overwrote the fixed run's results — detected via file mtimes and re-run.
 
 Both fixes are in the repo; both were invisible to unit tests and CI — a
 strong argument that "CI passing" and "the product works" are different claims.

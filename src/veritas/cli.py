@@ -104,7 +104,8 @@ def run_benchmark(args: argparse.Namespace) -> dict:
     reports, baseline_rows = pipeline.run(examples)
 
     answer_metrics = evaluate_answer_level(reports, examples)
-    claim_metrics = evaluate_claim_level(reports, examples) if examples[0].span_labels else None
+    has_span_labels = any(ex.span_labels for ex in examples)
+    claim_metrics = evaluate_claim_level(reports, examples) if has_span_labels else None
 
     baseline_table: dict[str, dict[str, float]] = {}
     for name in pipeline.config.baseline_metrics:

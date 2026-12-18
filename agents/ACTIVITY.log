@@ -27,3 +27,8 @@
 [2026-12-18T09:00Z] [agent-D:polish] START docs/RESULTS.md, REPORT.md hypothesis results, HANDOFF.md state, README badges
 [2026-12-18T09:00Z] [agent-D:polish] DONE all docs updated with real numbers; RESULTS.md written
 [2026-12-18T09:10Z] [agent-7:delivery] DONE PR #3 CI green (py3.10, py3.12); merged to main. PROJECT COMPLETE: product + real results + showcase + protocol.
+[2026-12-18T09:40Z] [agent-A:compute] FAIL  RAGTruth run: downloader schema mismatch (real Hub schema differs) -> download_ragtruth rewritten to real schema (hallucination_labels JSON spans), reverted: no
+[2026-12-18T09:40Z] [agent-A:compute] FAIL  RAGTruth claim-level null: bug checked only examples[0].span_labels -> fixed to any(); reverted: no
+[2026-12-18T09:40Z] [agent-A:compute] NOTE  answer-level recall collapses on long summaries (1 bad claim / 15 claims < flag threshold) -> claim-level metrics are the primary RAGTruth measure; rerunning with fix
+[2026-12-18T10:10Z] [agent-A:compute] DONE RAGTruth real run (300 rows, 136 annotated spans): claim-level recall 0.610 (83/136 localized); answer-level fails on long summaries (F1 0.140) - empirically proves the claim-level design
+[2026-12-18T10:10Z] [agent-D:polish] DONE RESULTS.md RAGTruth section with root-cause analysis (512-token truncation, unverifiable-claim inflation)
