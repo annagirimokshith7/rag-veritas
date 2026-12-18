@@ -26,3 +26,4 @@
 [2026-12-18T09:00Z] [agent-A:compute] DONE real ablation (DeBERTa): thresholds robust 0.727-0.734; flag_threshold 0.5 optimal; verifier model dominant (0.514->0.727)
 [2026-12-18T09:00Z] [agent-D:polish] START docs/RESULTS.md, REPORT.md hypothesis results, HANDOFF.md state, README badges
 [2026-12-18T09:00Z] [agent-D:polish] DONE all docs updated with real numbers; RESULTS.md written
+[2026-12-18T09:10Z] [agent-7:delivery] DONE PR #3 CI green (py3.10, py3.12); merged to main. PROJECT COMPLETE: product + real results + showcase + protocol.
