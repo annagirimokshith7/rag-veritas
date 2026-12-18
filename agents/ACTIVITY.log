@@ -38,3 +38,4 @@
 [2026-12-18T10:45Z] [agent-8:release] DONE PR #5 merged; release workflow live-tested end-to-end: run 50268873232 success -> Release v1.1.0 published with rag_veritas-1.1.0-py3-none-any.whl on the Releases tab
 [2026-12-18T10:55Z] [agent-9:website] START MkDocs Material guide website (docs/index.md, guide/installation.md, guide/usage.md, project copies) + docs.yml Pages deployment
 [2026-12-18T10:55Z] [agent-9:website] DONE site builds clean locally; docs extra added to pyproject; version 1.2.0
+[2026-12-18T11:00Z] [agent-9:website] NOTE  Pages deploy blocked: GitHub Pages not enabled on the repo (one-time owner setting: Settings -> Pages -> Source: GitHub Actions). Release v1.2.0 published automatically. Site will deploy on the next docs workflow run after enablement.
