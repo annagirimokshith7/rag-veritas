@@ -67,3 +67,14 @@
 - app.py now uses absolute imports (veritas.data / veritas.explain /
   veritas.pipeline), which resolve because the package is pip-installed.
 - Version bumped to 1.4.2.
+
+## 2026-02-19 — agent: settings-dashboard-ungated-model
+- Default generator switched from gated meta-llama/Llama-3.2-3B-Instruct
+  (HTTP 403 without HF approval) to ungated Qwen/Qwen2.5-3B-Instruct in
+  configs/default.yaml, pipeline.py, generator.py, cli.py.
+- Streamlit app rebuilt with 4 tabs: Audit, Settings (models, HF token,
+  generation, retrieval, thresholds, save/reset/export to
+  ~/.rag-veritas/ui-config.yaml), Dashboard (version, update check against
+  GitHub releases, environment table, quick commands), Problem & Solution.
+- Verified: app imports under streamlit, settings load into PipelineConfig,
+  14 tests pass, compileall + mkdocs ok. Version 1.5.0.

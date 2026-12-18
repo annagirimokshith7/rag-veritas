@@ -27,7 +27,7 @@ class PipelineConfig:
     dense_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     top_k: int = 5
     generate_answers: bool = False
-    generator_model: str = "meta-llama/Llama-3.2-3B-Instruct"
+    generator_model: str = "Qwen/Qwen2.5-3B-Instruct"
     load_in_4bit: bool = True
     claim_strategy: str = "atomic"
     nli_model: str = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
