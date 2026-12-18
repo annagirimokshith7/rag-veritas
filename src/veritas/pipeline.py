@@ -28,6 +28,11 @@ class PipelineConfig:
     top_k: int = 5
     generate_answers: bool = False
     generator_model: str = "Qwen/Qwen2.5-3B-Instruct"
+    generator_backend: str = "local"
+    generator_api_base: str | None = None
+    generator_api_key: str | None = None
+    generator_max_new_tokens: int = 256
+    generator_temperature: float = 0.0
     load_in_4bit: bool = True
     claim_strategy: str = "atomic"
     nli_model: str = "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
@@ -52,6 +57,11 @@ class PipelineConfig:
             top_k=int(ret.get("top_k", 5)),
             generate_answers=bool(gen.get("enabled", False)),
             generator_model=gen.get("model_name", cls.generator_model),
+            generator_backend=gen.get("backend", "local"),
+            generator_api_base=gen.get("api_base"),
+            generator_api_key=gen.get("api_key"),
+            generator_max_new_tokens=int(gen.get("max_new_tokens", 256)),
+            generator_temperature=float(gen.get("temperature", 0.0)),
             load_in_4bit=bool(gen.get("load_in_4bit", True)),
             claim_strategy=claims.get("strategy", "atomic"),
             nli_model=ver.get("nli_model", cls.nli_model),
@@ -77,6 +87,11 @@ class VeritasPipeline:
             {
                 "model_name": self.config.generator_model,
                 "load_in_4bit": self.config.load_in_4bit,
+                "backend": self.config.generator_backend,
+                "api_base": self.config.generator_api_base,
+                "api_key": self.config.generator_api_key,
+                "max_new_tokens": self.config.generator_max_new_tokens,
+                "temperature": self.config.generator_temperature,
             }
         ) if self.config.generate_answers else None
         self.verifier = NLIVerifier(model_name=self.config.nli_model, batch_size=self.config.batch_size)

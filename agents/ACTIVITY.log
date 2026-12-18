@@ -78,3 +78,20 @@
   GitHub releases, environment table, quick commands), Problem & Solution.
 - Verified: app imports under streamlit, settings load into PipelineConfig,
   14 tests pass, compileall + mkdocs ok. Version 1.5.0.
+
+## 2026-02-19 — agent: product-v2-features
+- Generator: new `openai` backend — any OpenAI-compatible chat API
+  (OpenAI, Gemini, Groq, Mistral, Together, Ollama, vLLM) configured via
+  base URL + API key + model name; presets in Settings. Verified against a
+  local mock server (auth header, request shape, response parse).
+- GPU handling: explicit device detection cuda -> mps -> cpu with printed
+  device in doctor and at model load; local backend dtype per device.
+- Knowledge Base tab: TXT/MD/PDF upload (pypdf extra `kb`), chunking +
+  BM25 retrieval feeds the Audit tab.
+- Audit tab: session history table, CSV export, per-audit PDF export
+  (dependency-free PDF writer veritas/pdf_report.py, validated).
+- Batch tab: JSONL/CSV upload, progress, aggregate verdict/score charts,
+  per-claim CSV export.
+- Dashboard: ablation view (one-axis variants on current inputs, bar chart,
+  CSV export), update check, environment incl. GPU.
+- Streamlit boot smoke-tested (HTTP 200, clean log). Version 1.6.0.
