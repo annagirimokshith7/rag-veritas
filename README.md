@@ -7,6 +7,15 @@
 
 **A modular, claim-level hallucination detection and verification framework for Retrieval-Augmented Generation (RAG) systems.**
 
+### ⬇️ One-click download & start
+
+[![Download Windows](https://img.shields.io/badge/Download-Windows-0078D6?logo=windows&logoColor=white)](https://github.com/annagirimokshith7/rag-veritas/releases/latest/download/install.bat)
+[![Download Linux / macOS](https://img.shields.io/badge/Download-Linux%20%2F%20macOS-FCC624?logo=linux&logoColor=black)](https://github.com/annagirimokshith7/rag-veritas/releases/latest/download/install.sh)
+
+Download the file for your system and run it — it downloads the latest release,
+installs everything into a private virtual environment, and starts the web app.
+Re-running the same file later **updates** to the newest release.
+
 > **The problem it solves:** LLM answers sound fluent even when the evidence
 > does not support them. The main paper — C. Woesle et al., *"A Systematic
 > Literature Review of Hallucinations in Large Language Models,"* **IEEE

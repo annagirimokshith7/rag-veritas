@@ -75,7 +75,8 @@ jobs:
             TAG="v${BASE}-build.${GITHUB_RUN_NUMBER}"
           fi
           echo "Releasing ${TAG}"
-          gh release create "${TAG}" dist/*.whl \
+          cp install.bat install.sh dist/
+          gh release create "${TAG}" dist/*.whl dist/install.bat dist/install.sh \
             --generate-notes \
             --title "RAG-Veritas ${TAG}"
 
