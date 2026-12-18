@@ -140,3 +140,21 @@
   both the base URL and model fields via session state; saved model/base
   survive reload. Verified detection logic incl. trailing-slash handling.
 - Version 1.7.3.
+
+## 2026-02-19 — agent: fact-check-mode-and-verdict-semantics
+- New veritas/rag/web_evidence.py: keyless independent evidence from
+  Wikipedia (always) + optional DuckDuckGo (ddgs extra "web"); query
+  cleaning strips question words so Wikipedia ranks the topic correctly
+  (verified live: novel page now ranks in top hits).
+- Audit tab: new "Fact-check mode" toggle merges independent outside
+  evidence, so planted/false evidence is exposed by contradiction.
+- Verdict semantics fixed (the core bug the user caught): conflicting
+  evidence (support>=th AND refute>=th) is now "partially supported"
+  (disputed) instead of supported; contradiction with weak support is
+  refuted; best-evidence for refuted claims is the contradicting passage
+  (nli.py now returns best_support_idx/best_refute_idx).
+- UI: per-claim support/refutation percentages, partial-verdict icon,
+  "low evidence found" warnings; history counts partial.
+- End-to-end validation: planted lie + fact-check -> disputed/flagged
+  (score 0.75); true answer + true evidence -> still supported (0.00).
+- 6 new tests. Version 1.8.0.
