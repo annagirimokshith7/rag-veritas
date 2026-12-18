@@ -131,3 +131,12 @@
   DNS failure / HTTP error with server detail) instead of a raw URLError, and
   the Audit tab shows a friendly st.error instead of crashing the app.
 - Version 1.7.2.
+
+## 2026-02-19 — agent: provider-preset-persistence-fix
+- Settings bug: choosing the Kilo preset saved its base URL but the model
+  reverted to gpt-4o-mini, because the provider dropdown always reset to
+  OpenAI on reload and the model field used the preset default.
+- Provider is now auto-detected from the saved api_base; preset changes fill
+  both the base URL and model fields via session state; saved model/base
+  survive reload. Verified detection logic incl. trailing-slash handling.
+- Version 1.7.3.
