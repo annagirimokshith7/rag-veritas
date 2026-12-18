@@ -59,3 +59,11 @@
 - Launcher shim rag-veritas.bat now falls back to `python -m veritas` when
   veritas.exe is missing; doctor and app startup likewise.
 - Version bumped to 1.4.1.
+
+## 2026-02-19 — agent: app-relative-import-fix
+- `veritas app` (streamlit run app.py) crashed with "attempted relative
+  import with no known parent package": Streamlit executes app.py as a
+  standalone script, so relative imports are invalid there.
+- app.py now uses absolute imports (veritas.data / veritas.explain /
+  veritas.pipeline), which resolve because the package is pip-installed.
+- Version bumped to 1.4.2.
