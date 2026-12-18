@@ -89,3 +89,17 @@ fine for verification-only benchmarks; generation mode needs torch + CUDA.
 - **Generation mode** (ask your own questions) uses a 4-bit quantized 3B LLM:
   fits a laptop GPU with 4–6 GB VRAM. Enable with `generator.enabled: true`
   in `configs/default.yaml` (the web app enables it automatically).
+
+## 6. One-click installers and the `veritas` command
+
+The installers (`install.bat` / `install.sh`) create a private virtual
+environment, so the `veritas` command is not on your system PATH by default:
+
+- **Windows**: run the `rag-veritas.bat` launcher the installer creates
+  (`%USERPROFILE%\rag-veritas\rag-veritas.bat`), e.g.
+  `rag-veritas.bat app`. Or activate first:
+  `& "$env:USERPROFILE\rag-veritas\.venv\Scripts\Activate.ps1"`, then use
+  `veritas`.
+- **Linux/macOS**: the installer links `veritas` into `~/.local/bin` when it
+  exists; otherwise use `~/rag-veritas/.venv/bin/veritas` or activate with
+  `source ~/rag-veritas/.venv/bin/activate`.

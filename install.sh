@@ -67,6 +67,26 @@ say "Installing / updating RAG-Veritas (dependencies download on first run)"
 say "Environment check"
 "$APP_DIR/.venv/bin/veritas" doctor || true
 
+if [ -d "$HOME/.local/bin" ]; then
+  mkdir -p "$HOME/.local/bin"
+  ln -sf "$APP_DIR/.venv/bin/veritas" "$HOME/.local/bin/veritas"
+  say "'veritas' linked into ~/.local/bin (usable in new terminals if it is on your PATH)"
+fi
+
+cat <<EOF
+
+=====================================================================
+ Installed. The veritas command lives INSIDE the private venv, so it
+ may not be on your PATH. Use it like this:
+
+   $APP_DIR/.venv/bin/veritas app          (web UI on http://localhost:8501)
+   $APP_DIR/.venv/bin/veritas doctor       (environment check)
+   $APP_DIR/.venv/bin/veritas run-all --dataset halueval --limit 200
+
+ Or activate the venv in a terminal first:
+   source $APP_DIR/.venv/bin/activate      then run:  veritas app
+=====================================================================
+EOF
+
 say "Starting the web app on http://localhost:8501 (press Ctrl+C to stop)"
-say "Tip: later, run the benchmark with: $APP_DIR/.venv/bin/veritas run-all --dataset halueval --limit 200"
 exec "$APP_DIR/.venv/bin/veritas" app

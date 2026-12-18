@@ -106,6 +106,8 @@ Opens `http://localhost:8501` in your browser with two tabs:
 
 | Symptom | Fix |
 |---|---|
+| `'veritas' is not recognized` (Windows) | the command lives inside the installer's private venv. Use the launcher: `& "$env:USERPROFILE\rag-veritas\rag-veritas.bat" app`, or activate first: `& "$env:USERPROFILE\rag-veritas\.venv\Scripts\Activate.ps1"` then `veritas app`. From-source installs can always use `python -m veritas app` |
+| `veritas: command not found` (Linux/macOS) | use the full path `~/rag-veritas/.venv/bin/veritas app`, or activate first: `source ~/rag-veritas/.venv/bin/activate` |
 | `torch`/`transformers` MISSING in `veritas doctor` | `pip install -e .` inside the activated venv |
 | First model download is slow | models are cached after the first run (`~/.cache/huggingface`) |
 | Generation mode out of memory | keep `load_in_4bit: true`, prefer 3B models, close other GPU apps |
