@@ -8,7 +8,12 @@ from __future__ import annotations
 
 from ..verify.verdicts import AnswerReport
 
-_EMOJI = {"supported": "SUPPORTED", "refuted": "REFUTED", "unverifiable": "UNVERIFIABLE"}
+_EMOJI = {
+    "supported": "SUPPORTED",
+    "partially supported": "PARTIAL",
+    "refuted": "REFUTED",
+    "unverifiable": "UNVERIFIABLE",
+}
 
 
 def render_report(report: AnswerReport, max_evidence_chars: int = 300) -> str:
@@ -32,6 +37,6 @@ def highlight_answer(report: AnswerReport) -> str:
     text = report.answer
     for v in report.claim_verdicts:
         if v.claim in text:
-            marker = {"supported": "[OK]", "refuted": "[!!]", "unverifiable": "[?]"}[v.verdict]
+            marker = {"supported": "[OK]", "partially supported": "[~]", "refuted": "[!!]", "unverifiable": "[?]"}[v.verdict]
             text = text.replace(v.claim, f"{marker} {v.claim}", 1)
     return text

@@ -22,6 +22,7 @@ from veritas.pdf_report import render_pdf
 from veritas.pipeline import PipelineConfig, VeritasPipeline
 from veritas.explain.attribution import attribute
 from veritas.rag.knowledge_base import KnowledgeBase
+from veritas.rag.web_evidence import gather_evidence
 from veritas import store as audit_store
 
 DEFAULT_CONFIG = Path("configs/default.yaml")
@@ -378,6 +379,7 @@ def _run_audit(question: str, answer: str, passages: list[str], uid: str) -> dic
         "flagged": report.flagged,
         "claims": len(report.claim_verdicts),
         "supported": sum(1 for v in report.claim_verdicts if v.verdict == "supported"),
+        "partial": sum(1 for v in report.claim_verdicts if v.verdict == "partially supported"),
         "refuted": sum(1 for v in report.claim_verdicts if v.verdict == "refuted"),
         "unverifiable": sum(1 for v in report.claim_verdicts if v.verdict == "unverifiable"),
         "_report": report,
@@ -401,6 +403,13 @@ def render_audit_page() -> None:
         disabled=len(kb.chunks) == 0,
         help="Enable in the Knowledge Base tab by uploading TXT/MD/PDF documents.",
     )
+    fact_check = st.toggle(
+        "🌐 Fact-check mode — also verify against independent outside evidence",
+        value=False,
+        help="Fetches independent evidence for the question from Wikipedia (always, no API key) "
+        "and DuckDuckGo web search (if the optional 'web' extra is installed), so claims that "
+        "match false or planted evidence get exposed by contradiction with the outside world.",
+    )
 
     question = st.text_input("Question", "Who wrote Pride and Prejudice?")
     kb_passages: list[str] = []
@@ -420,6 +429,17 @@ def render_audit_page() -> None:
     custom_answer = st.text_area("Answer to audit (leave empty to let the LLM generate it)", height=80)
 
     if st.button("Audit answer", type="primary"):
+        if fact_check:
+            with st.spinner("Fetching independent evidence (Wikipedia / web)..."):
+                try:
+                    web_ev = gather_evidence(question, k=3, use_web=True)
+                except Exception:
+                    web_ev = []
+            if web_ev:
+                st.info(f"🌐 Added {len(web_ev)} independent evidence passage(s) from the web.")
+                passages = passages + web_ev
+            else:
+                st.warning("No independent evidence found — auditing against the provided passages only.")
         if not passages:
             st.error("No evidence passages available.")
         else:
@@ -449,10 +469,12 @@ def _show_report(report) -> None:
     st.markdown(highlight_answer(report))
     st.subheader("Per-claim verdicts")
     for i, v in enumerate(report.claim_verdicts, 1):
-        icon = {"supported": "✅", "refuted": "❌", "unverifiable": "❓"}[v.verdict]
+        icon = {"supported": "✅", "partially supported": "🟡", "refuted": "❌", "unverifiable": "❓"}[v.verdict]
         st.markdown(
-            f"**[{i}] {icon} {v.verdict}** (support={v.support:.2f}, refute={v.refute:.2f}) — {v.claim}"
+            f"**[{i}] {icon} {v.verdict}** — support **{v.support * 100:.0f}%**, refutation {v.refute * 100:.0f}% — {v.claim}"
         )
+        if v.verdict == "unverifiable" and v.support < 0.2:
+            st.caption("⚠️ low evidence found for this claim")
         if v.best_evidence_text:
             st.caption(f"evidence: {v.best_evidence_text[:300]}")
 

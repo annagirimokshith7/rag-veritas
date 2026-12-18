@@ -85,7 +85,7 @@ class NLIVerifier:
         strongly supporting passage yields high support; refutation uses max.
         """
         if not evidences:
-            return {"support": 0.0, "refute": 0.0, "neutral": 1.0}
+            return {"support": 0.0, "refute": 0.0, "neutral": 1.0, "best_support_idx": -1, "best_refute_idx": -1}
         pairs = self.score_pair_batch(premises=evidences, hypotheses=[claim] * len(evidences))
         support = 1.0
         for p in pairs:
@@ -94,6 +94,8 @@ class NLIVerifier:
             "support": 1.0 - support,
             "refute": max(p["refute"] for p in pairs),
             "neutral": min(p["neutral"] for p in pairs),
+            "best_support_idx": max(range(len(pairs)), key=lambda i: pairs[i]["support"]),
+            "best_refute_idx": max(range(len(pairs)), key=lambda i: pairs[i]["refute"]),
         }
 
     def verify_claims(self, claims: list[str], evidences: list[str]) -> list[dict[str, float]]:
