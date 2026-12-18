@@ -111,3 +111,14 @@
   now omitted when no API key is set.
 - 17 tests pass (3 new for store/attribution), streamlit boots clean.
   Version 1.7.0.
+
+## 2026-02-19 — agent: settings-crash-fix-in-app-update
+- Fixed UnboundLocalError in Settings: NLI help text referenced nli_model
+  before assignment; now uses nli_default computed first.
+- Removed benchmark.yml, docker.yml, Dockerfile and the dashboard benchmark
+  section per product decision (local-first, no CI benchmark/Docker).
+- New one-click Update in the Dashboard: pip-installs the newest release
+  wheel from GitHub Releases, clears caches, and restarts the Streamlit
+  process (os.execv) on the same port so the browser reconnects by itself;
+  cli passes VERITAS_PORT to the app process for the relaunch.
+- Version 1.7.1.
