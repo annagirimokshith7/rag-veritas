@@ -32,3 +32,4 @@
 [2026-12-18T09:40Z] [agent-A:compute] NOTE  answer-level recall collapses on long summaries (1 bad claim / 15 claims < flag threshold) -> claim-level metrics are the primary RAGTruth measure; rerunning with fix
 [2026-12-18T10:10Z] [agent-A:compute] DONE RAGTruth real run (300 rows, 136 annotated spans): claim-level recall 0.610 (83/136 localized); answer-level fails on long summaries (F1 0.140) - empirically proves the claim-level design
 [2026-12-18T10:10Z] [agent-D:polish] DONE RESULTS.md RAGTruth section with root-cause analysis (512-token truncation, unverifiable-claim inflation)
+[2026-12-18T10:25Z] [agent-7:delivery] DONE PR #4 CI green; merged to main. RAGTruth benchmark complete; all real-run fixes shipped.
