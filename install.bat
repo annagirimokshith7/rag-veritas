@@ -49,6 +49,24 @@ echo ==^> Installing / updating RAG-Veritas (dependencies download on first run)
 echo ==^> Environment check
 "%APPDIR%\.venv\Scripts\veritas.exe" doctor
 
+rem Create a simple launcher so `rag-veritas` works from any terminal.
+> "%APPDIR%\rag-veritas.bat" (
+  echo @echo off
+  echo "%%~dp0.venv\Scripts\veritas.exe" %%*
+)
+
+echo.
+echo =====================================================================
+echo  Installed. The veritas command lives INSIDE the private venv, so it
+echo  is not on your system PATH. Use it like this from any terminal:
+echo.
+echo    %APPDIR%\rag-veritas.bat app        ^(web UI on http://localhost:8501^)
+echo    %APPDIR%\rag-veritas.bat doctor     ^(environment check^)
+echo    %APPDIR%\rag-veritas.bat run-all --dataset halueval --limit 200
+echo.
+echo  Or activate the venv in a terminal first:
+echo    & "%APPDIR%\.venv\Scripts\Activate.ps1"   then run:  veritas app
+echo =====================================================================
+echo.
 echo ==^> Starting the web app on http://localhost:8501 (close this window to stop)
-echo ==^> Tip: later, run the benchmark with: "%APPDIR%\.venv\Scripts\veritas.exe" run-all --dataset halueval --limit 200
 "%APPDIR%\.venv\Scripts\veritas.exe" app

@@ -42,3 +42,12 @@
 [2026-12-18T11:10Z] [agent-10:installers] START install.bat (Windows) + install.sh (Linux/macOS): download latest release -> private venv -> install/update -> start web app
 [2026-12-18T10:10Z] [agent-10:installers] DONE scripts written; sh syntax checked; release.yml now attaches them as release assets (stable latest/download URLs for buttons); buttons added to README + docs; version 1.3.0
 [2026-12-18T11:20Z] [agent-10:installers] DONE PR #7 merged; release v1.3.0 published automatically with assets install.bat, install.sh, rag_veritas-1.3.0 wheel - download buttons now live
+
+## 2026-02-19 — agent: installer-path-fix
+- Fixed the "'veritas' is not recognized" PowerShell error: install.bat now
+  creates a rag-veritas.bat launcher shim (%APPDIR%\rag-veritas.bat) and
+  install.sh symlinks veritas into ~/.local/bin when present.
+- Both installers print boxed usage instructions after install.
+- Docs updated: docs/guide/usage.md troubleshooting rows and
+  docs/guide/installation.md section 6.
+- pyproject version bumped to 1.4.0 for the auto-release workflow.
