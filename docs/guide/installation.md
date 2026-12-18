@@ -11,6 +11,31 @@
 
 ## 1. Get the code
 
+### Option A — one-click installer (recommended, no git needed)
+
+Download the installer for your system from the
+[latest release](https://github.com/annagirimokshith7/rag-veritas/releases/latest)
+(or use these permanent buttons):
+
+[![Download Windows](https://img.shields.io/badge/Download-Windows-0078D6?logo=windows&logoColor=white)](https://github.com/annagirimokshith7/rag-veritas/releases/latest/download/install.bat)
+[![Download Linux / macOS](https://img.shields.io/badge/Download-Linux%20%2F%20macOS-FCC624?logo=linux&logoColor=black)](https://github.com/annagirimokshith7/rag-veritas/releases/latest/download/install.sh)
+
+Then run it:
+
+```bash
+bash install.sh          # Linux / macOS
+```
+```bat
+install.bat              # Windows (double-click works too)
+```
+
+The installer downloads the **latest released wheel**, installs it into a
+private virtual environment (`~/rag-veritas` / `%USERPROFILE%\rag-veritas`),
+runs `veritas doctor`, and **starts the web app**. Re-running the same
+installer later updates to the newest release — nothing else to remember.
+
+### Option B — install from source
+
 ```bash
 git clone https://github.com/annagirimokshith7/rag-veritas
 cd rag-veritas

@@ -57,6 +57,17 @@ flowchart LR
 
 ## Quick start (3 commands)
 
+[![Download Windows](https://img.shields.io/badge/Download-Windows-0078D6?logo=windows&logoColor=white)](https://github.com/annagirimokshith7/rag-veritas/releases/latest/download/install.bat)
+[![Download Linux / macOS](https://img.shields.io/badge/Download-Linux%20%2F%20macOS-FCC624?logo=linux&logoColor=black)](https://github.com/annagirimokshith7/rag-veritas/releases/latest/download/install.sh)
+
+**Or with one click:** download the file for your system above and run it —
+it downloads the latest release, installs everything into a private virtual
+environment (`~/rag-veritas` on Linux/macOS, `%USERPROFILE%\rag-veritas` on
+Windows), and **starts the web app** automatically. Re-running it later
+updates to the newest release.
+
+Prefer to install from source?
+
 ```bash
 pip install -e .
 veritas doctor                          # environment check
