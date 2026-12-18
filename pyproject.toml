@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rag-veritas"
-version = "1.5.0"
+version = "1.6.0"
 description = "RAG-Veritas: claim-level hallucination detection and verification for RAG systems"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -31,6 +31,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dense = ["sentence-transformers>=3.0"]
+kb = ["pypdf>=4.0"]
 dev = ["pytest>=8.0", "sentence-transformers>=3.0"]
 docs = ["mkdocs>=1.6", "mkdocs-material>=9.5"]
 

@@ -69,12 +69,30 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     check("rouge_score", lambda: __import__("rouge_score"), lambda t: "ok")
     check("streamlit", lambda: __import__("streamlit"), lambda t: t.__version__)
     check("yaml", lambda: __import__("yaml"), lambda t: "ok")
+    check("pypdf", lambda: __import__("pypdf"), lambda m: m.__version__)
 
     config = _load_config(Path(args.config))
-    gen = (config.get("generator") or {}).get("model_name", "Qwen/Qwen2.5-3B-Instruct")
+    gen_cfg = config.get("generator") or {}
+    gen = gen_cfg.get("model_name", "Qwen/Qwen2.5-3B-Instruct")
+    backend = gen_cfg.get("backend", "local")
     nli = (config.get("verifier") or {}).get("nli_model", "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli")
+    device = "remote-api" if backend == "openai" else None
+    if device is None:
+        try:
+            import torch
+
+            if torch.cuda.is_available():
+                device = f"cuda ({torch.cuda.get_device_name(0)})"
+            elif getattr(torch, "mps", None) and torch.backends.mps.is_available():
+                device = "mps"
+            else:
+                device = "cpu (no GPU detected)"
+        except Exception:
+            device = "unknown (torch missing)"
     print("-" * 60)
     print(f"generator model : {gen}")
+    print(f"generator mode  : {backend}" + (f" ({gen_cfg.get('api_base')})" if backend == "openai" else ""))
+    print(f"compute device  : {device}")
     print(f"verifier model  : {nli}")
     print("-" * 60)
     print("Next: veritas run-all --dataset halueval --limit 200")

@@ -11,6 +11,11 @@ retriever:
   top_k: 5
 
 generator:
+  # backend: local (HF transformers on your GPU/CPU) | openai (any
+  # OpenAI-compatible API: OpenAI, Gemini, Groq, Mistral, Together, Ollama, ...)
+  backend: local
+  # api_base: https://api.openai.com/v1
+  # api_key comes from the Settings tab or the VERITAS_API_KEY / OPENAI_API_KEY env var
   model_name: Qwen/Qwen2.5-3B-Instruct
   load_in_4bit: true
   max_new_tokens: 256
